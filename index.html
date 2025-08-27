@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Trânsito Final - Paragominas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="world">
+        <div class="ceu"></div> <div class="construcoes">
+            <div class="predio vermelho"></div>
+            <div class="loja amarela"></div>
+            <div class="casa verde"></div>
+            <div class="predio azul"></div>
+            <div class="loja roxa"></div>
+        </div>
+        <div class="grama-superior"></div>
+        <div class="calçada superior"></div>
+        <div class="rua">
+            <div class="faixa-pedestres"></div>
+        </div>
+        <div class="calçada inferior"></div>
+        <div class="grama-inferior"></div>
+
+        <div class="poste-semaforo-carros">
+            <div class="braco-semaforo">
+                <div class="semaforo-carros">
+                    <div class="luz vermelha" id="carro-vermelho"></div>
+                    <div class="luz amarela" id="carro-amarelo"></div>
+                    <div class="luz verde ativa" id="carro-verde"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="poste-semaforo-pedestres">
+            <div class="controle-pedestre">
+                <div class="tela-pedestre">
+                    <div class="luz-pedestre vermelha ativa" id="pedestre-vermelho">
+                        <div class="icone-pedestre parado"></div>
+                    </div>
+                    <div class="luz-pedestre verde" id="pedestre-verde">
+                        <div class="icone-pedestre andando"></div>
+                    </div>
+                </div>
+                <button id="botao-pedestre">Atravessar</button>
+            </div>
+        </div>
+        
+        <div id="pedestre-modelo">
+            <div class="pedestre-cabeca"></div>
+            <div class="pedestre-torso"></div>
+            <div class="pedestre-braco esquerdo"></div>
+            <div class="pedestre-braco direito"></div>
+            <div class="pedestre-perna esquerda"></div>
+            <div class="pedestre-perna direita"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

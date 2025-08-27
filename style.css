@@ -1,0 +1,243 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #333;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+}
+
+.world {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    height: 600px;
+    background-color: #87ceeb; /* Céu distante */
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* --- ESTRUTURA DE CENÁRIO ROBUSTA (DE BAIXO PARA CIMA) --- */
+.ceu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%; /* Ocupa todo o fundo para o caso de espaços */
+    background: linear-gradient(to bottom, #87ceeb, #aaddff);
+    z-index: 0;
+}
+
+.grama-inferior { position: absolute; bottom: 0; width: 100%; height: 100px; background-color: #78c2ad; z-index: 1; }
+.calçada.inferior { position: absolute; bottom: 100px; width: 100%; height: 50px; background-color: #bcaaa4; border-top: 5px solid #a1887f; z-index: 2; }
+.rua { position: absolute; bottom: 150px; width: 100%; height: 200px; background-color: #3f3f3f; border-top: 5px solid #2a2a2a; border-bottom: 5px solid #2a2a2a; z-index: 3; }
+.faixa-pedestres { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 100%; background-image: repeating-linear-gradient(90deg, white, white 25px, transparent 25px, transparent 50px); z-index: 4; }
+.calçada.superior { position: absolute; top: 200px; width: 100%; height: 50px; background-color: #bcaaa4; border-bottom: 5px solid #a1887f; z-index: 5; }
+.grama-superior { position: absolute; top: 150px; width: 100%; height: 50px; background-color: #78c2ad; z-index: 4; }
+
+/* --- CONSTRUÇÕES (Substituindo o céu direto) --- */
+.construcoes {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 150px; /* Altura onde as construções aparecerão */
+    display: flex;
+    align-items: flex-end; /* Alinha as bases das construções */
+    justify-content: space-around;
+    z-index: 6; /* Acima da grama e calçada superior */
+    background-color: transparent; /* Permite ver o céu atrás se houver espaço */
+}
+.predio, .loja, .casa {
+    position: relative;
+    height: var(--height);
+    width: var(--width);
+    background-color: var(--color);
+    border: 2px solid #555;
+    border-bottom: none; /* Deixa o piso da calçada/grama servir de base */
+    box-shadow: inset -3px 0 5px rgba(0,0,0,0.2);
+    margin-bottom: 0; /* Garante que a base esteja na linha */
+}
+.predio.vermelho { --height: 120px; --width: 80px; --color: #e57373; border-radius: 5px 5px 0 0; }
+.loja.amarela { --height: 90px; --width: 100px; --color: #ffd54f; border-radius: 5px 5px 0 0; }
+.casa.verde { --height: 70px; --width: 120px; --color: #81c784; border-radius: 10px 10px 0 0; }
+.predio.azul { --height: 110px; --width: 90px; --color: #64b5f6; border-radius: 5px 5px 0 0; }
+.loja.roxa { --height: 80px; --width: 110px; --color: #ba68c8; border-radius: 5px 5px 0 0; }
+
+/* Janelas genéricas para construções */
+.predio::before, .predio::after,
+.loja::before, .loja::after,
+.casa::before, .casa::after {
+    content: '';
+    position: absolute;
+    background-color: #87ceeb; /* Cor de janela */
+    border: 1px solid #333;
+    opacity: 0.8;
+}
+.predio::before, .predio::after {
+    width: 20px; height: 30px;
+    top: 10px;
+    left: 10px;
+    box-shadow: 30px 0 0 #87ceeb, 0 40px 0 #87ceeb, 30px 40px 0 #87ceeb,
+                0 80px 0 #87ceeb, 30px 80px 0 #87ceeb;
+}
+.predio::after { /* Segunda coluna de janelas */
+    left: auto;
+    right: 10px;
+    box-shadow: -30px 0 0 #87ceeb, 0 40px 0 #87ceeb, -30px 40px 0 #87ceeb,
+                0 80px 0 #87ceeb, -30px 80px 0 #87ceeb;
+}
+.loja::before {
+    width: 60px; height: 40px;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    border-radius: 5px 5px 0 0;
+}
+.casa::before {
+    width: 30px; height: 30px;
+    top: 20px; left: 15px;
+    border-radius: 3px;
+}
+.casa::after { /* Porta */
+    width: 25px; height: 35px;
+    bottom: 0; right: 15px;
+    background-color: #5d4037;
+    border: 1px solid #3e2723;
+    border-radius: 3px 3px 0 0;
+}
+
+
+/* --- POSTE E SEMÁFORO DE CARROS (CALÇADA SUPERIOR) --- */
+.poste-semaforo-carros {
+    position: absolute;
+    left: calc(50% + 70px);
+    top: 100px; 
+    width: 15px;
+    height: 150px;
+    background-color: #616161;
+    z-index: 10;
+}
+.braco-semaforo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 140px;
+    height: 15px;
+    background-color: #616161;
+}
+.semaforo-carros {
+    background-color: #333;
+    padding: 8px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: row; /* Horizontal */
+    gap: 8px;
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.luz { width: 30px; height: 30px; border-radius: 50%; background-color: #555; border: 2px solid #222; transition: all 0.3s; }
+.luz.vermelha.ativa { background-color: #ff0000; box-shadow: 0 0 15px #ff0000; }
+.luz.amarela.ativa { background-color: #ffff00; box-shadow: 0 0 15px #ffff00; }
+.luz.verde.ativa { background-color: #00ff00; box-shadow: 0 0 15px #00ff00; }
+
+
+/* --- POSTE E SEMÁFORO DE PEDESTRES (CALÇADA SUPERIOR - POSICIONADO CORRETAMENTE) --- */
+.poste-semaforo-pedestres {
+    position: absolute;
+    left: calc(50% - 100px); /* À esquerda da faixa de pedestres */
+    top: 100px; /* Ancorado na grama/base das construções, mesma altura do semáforo de carros */
+    width: 15px;
+    height: 150px;
+    background-color: #616161;
+    z-index: 10;
+}
+.controle-pedestre {
+    position: absolute;
+    top: 0; /* Alinhado ao topo do poste de pedestres */
+    left: -65px; /* Ao lado esquerdo do poste */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 80px;
+}
+.tela-pedestre {
+    background-color: #333;
+    padding: 10px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column; /* Vertical */
+    gap: 10px;
+}
+.luz-pedestre {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    background-color: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0.3;
+    transition: opacity 0.3s;
+}
+.luz-pedestre.ativa { opacity: 1; }
+.icone-pedestre { position: relative; width: 25px; height: 45px; }
+.icone-pedestre::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; background-color: currentColor; }
+.icone-pedestre::after { content: ''; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 25px; height: 5px; background-color: currentColor; box-shadow: 0 5px 0 0 currentColor, 0 10px 0 0 currentColor, 0 15px 0 0 currentColor; }
+.icone-pedestre.parado .perna { position: absolute; bottom: 0; width: 5px; height: 15px; background-color: currentColor; }
+.icone-pedestre.parado .perna.esquerda { left: 4px; }
+.icone-pedestre.parado .perna.direita { right: 4px; }
+.icone-pedestre.andando .perna { position: absolute; bottom: 0; width: 5px; height: 15px; background-color: currentColor; transform-origin: top center; }
+.icone-pedestre.andando .perna.esquerda { animation: balancarPernaIcone 1s infinite; left: 4px; }
+.icone-pedestre.andando .perna.direita { animation: balancarPernaIcone 1s infinite reverse; right: 4px; }
+
+.luz-pedestre.vermelha { color: #f44336; }
+.luz-pedestre.verde { color: #4caf50; }
+
+#botao-pedestre { padding: 8px 12px; font-size: 14px; cursor: pointer; border: none; border-radius: 5px; background-color: #4CAF50; color: white; margin-top: 5px; /* Espaçamento do sinal */ }
+#botao-pedestre:disabled { background-color: #cccccc; cursor: not-allowed; }
+
+/* --- Carros --- */
+.carro { position: absolute; width: 100px; height: 45px; left: -120px; z-index: 7; animation: moverCarro 10s linear infinite; }
+.carro.parado { animation-play-state: paused; }
+/* ... (estilos visuais do carro permanecem os mesmos) ... */
+.carro-design, .carro-base, .carro-cabine, .carro-janela, .carro-roda { position: absolute; }
+.carro-design { width: 100%; height: 100%; }
+.carro-base { bottom: 0; width: 100%; height: 30px; border-radius: 8px 8px 5px 5px; box-shadow: inset 0 -3px 5px rgba(0,0,0,0.3); }
+.carro-cabine { top: -15px; left: 15px; width: 70px; height: 30px; background-color: #424242; border-radius: 8px 8px 0 0; border: 2px solid #212121; overflow: hidden; }
+.carro-janela { top: 5px; left: 8px; width: 20px; height: 18px; background-color: #87ceeb; border-radius: 3px; border: 1px solid #1e88e5; }
+.carro-janela.traseira { left: auto; right: 8px; }
+.carro-roda { bottom: -10px; width: 25px; height: 25px; background-color: #212121; border-radius: 50%; border: 3px solid #757575; box-shadow: inset 0 0 5px rgba(0,0,0,0.5); z-index: -1; }
+.carro-roda.dianteira { left: 10px; }
+.carro-roda.traseira { right: 10px; }
+@keyframes moverCarro { from { left: -120px; } to { left: 105%; } }
+
+/* --- Pedestres --- */
+#pedestre-modelo { display: none; }
+.pedestre { position: absolute; width: 25px; height: 50px; z-index: 8; /* Acima dos carros */ }
+.pedestre.esperando { opacity: 1; }
+.pedestre.andando { opacity: 1; animation: atravessarRua 10s linear forwards; }
+.pedestre.passeando { z-index: 6; animation-duration: 20s; } /* Pedestres que passeiam ficam abaixo dos semáforos mas acima das construções */
+/* ... (estilos visuais do pedestre permanecem os mesmos) ... */
+.pedestre-cabeca { width: 18px; height: 18px; background-color: #e0b487; border-radius: 50%; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); }
+.pedestre-torso { width: 15px; height: 25px; background-color: #c62828; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); border-radius: 3px; }
+.pedestre-braco { width: 5px; height: 15px; background-color: #c62828; position: absolute; top: 8px; transform-origin: top center; }
+.pedestre-perna { width: 6px; height: 20px; background-color: #283593; position: absolute; top: 25px; transform-origin: top center; }
+.pedestre-braco.esquerdo, .pedestre-perna.esquerda { left: 3px; }
+.pedestre-braco.direito, .pedestre-perna.direita { right: 3px; }
+.pedestre.andando .pedestre-braco.esquerdo, .pedestre.passeando .pedestre-braco.esquerdo, .pedestre.andando .pedestre-perna.esquerda, .pedestre.passeando .pedestre-perna.esquerda { animation: balancarPernaIcone 0.8s ease-in-out infinite; }
+.pedestre.andando .pedestre-braco.direito, .pedestre.passeando .pedestre-braco.direito, .pedestre.andando .pedestre-perna.direita, .pedestre.passeando .pedestre-perna.direita { animation: balancarPernaIcone 0.8s ease-in-out infinite reverse; }
+.pedestre.passeando.calcada-inferior { animation-name: passear; }
+.pedestre.passeando.calcada-superior { animation-name: passear; animation-direction: reverse; }
+
+@keyframes atravessarRua { from { transform: translateY(0); } to { transform: translateY(-200px); } } /* Sobe 200px (altura da rua) */
+@keyframes passear { from { left: -30px; } to { left: 105%; } }
+@keyframes balancarPernaIcone { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
